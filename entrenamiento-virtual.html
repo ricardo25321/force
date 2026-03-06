@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FORGE — Entrenamiento Virtual</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,300;0,400;0,600;0,700;1,300&family=Barlow+Condensed:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0a0a0a;
+    --dark: #111111;
+    --card: #181818;
+    --border: #2a2a2a;
+    --orange: #ff5c1a;
+    --orange-glow: #ff5c1a55;
+    --yellow: #f5c842;
+    --white: #f0ede8;
+    --muted: #888;
+    --green: #39d98a;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--orange);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--orange);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: left 0.12s ease-out, top 0.12s ease-out, width 0.2s, height 0.2s;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 24px 48px;
+    background: linear-gradient(to bottom, rgba(10,10,10,0.95), transparent);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 6px;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--orange); }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-cta {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--black);
+    background: var(--orange);
+    border: none;
+    padding: 10px 28px;
+    cursor: none;
+    font-weight: 700;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .nav-cta:hover { background: var(--yellow); transform: scale(1.04); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 160px 48px 80px 80px;
+    position: relative;
+    z-index: 2;
+  }
+  .hero-tag {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 24px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .hero-tag::before {
+    content: '';
+    display: block;
+    width: 32px; height: 1px;
+    background: var(--orange);
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 8vw, 120px);
+    line-height: 0.9;
+    letter-spacing: 2px;
+    margin-bottom: 32px;
+  }
+  .hero-title .accent { color: var(--orange); }
+  .hero-title .stroke {
+    -webkit-text-stroke: 1px var(--white);
+    color: transparent;
+  }
+  .hero-desc {
+    font-size: 17px;
+    line-height: 1.7;
+    color: #aaa;
+    max-width: 400px;
+    margin-bottom: 48px;
+  }
+  .hero-btns { display: flex; gap: 16px; flex-wrap: wrap; }
+  .btn-primary {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px; letter-spacing: 3px; text-transform: uppercase; font-weight: 700;
+    background: var(--orange);
+    color: var(--black);
+    border: none;
+    padding: 16px 40px;
+    cursor: none;
+    transition: background 0.2s, transform 0.15s;
+    text-decoration: none;
+  }
+  .btn-primary:hover { background: var(--yellow); transform: translateY(-2px); }
+  .btn-ghost {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px; letter-spacing: 3px; text-transform: uppercase; font-weight: 700;
+    background: transparent;
+    color: var(--white);
+    border: 1px solid var(--border);
+    padding: 16px 40px;
+    cursor: none;
+    transition: border-color 0.2s, transform 0.15s;
+    text-decoration: none;
+  }
+  .btn-ghost:hover { border-color: var(--orange); transform: translateY(-2px); }
+
+  .hero-stats {
+    display: flex; gap: 48px; margin-top: 64px;
+  }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px; color: var(--orange);
+  }
+  .stat-label {
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--muted); margin-top: 2px;
+  }
+
+  .hero-right {
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-right::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, #ff5c1a22 0%, transparent 60%);
+    z-index: 1;
+  }
+  .hero-bg-text {
+    position: absolute;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 260px;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px #ffffff08;
+    right: -20px;
+    top: 50%;
+    transform: translateY(-50%) rotate(-10deg);
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+  }
+  .hero-image-container {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero-gym-visual {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: grayscale(30%) contrast(1.1);
+  }
+  /* Fallback visual if no image */
+  .hero-visual-placeholder {
+    width: 100%; height: 100%;
+    background:
+      radial-gradient(ellipse at 60% 40%, #ff5c1a18 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, #f5c84210 0%, transparent 40%),
+      linear-gradient(180deg, #111 0%, #0a0a0a 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero-icon-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+    opacity: 0.15; transform: rotate(-8deg) scale(1.2);
+  }
+  .hero-icon-cell {
+    width: 80px; height: 80px;
+    border: 1px solid var(--orange);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px;
+  }
+
+  /* DIAGONAL DIVIDER */
+  .diagonal {
+    height: 80px;
+    background: var(--dark);
+    clip-path: polygon(0 100%, 100% 0, 100% 100%);
+    margin-top: -1px;
+  }
+
+  /* LEVELS SECTION */
+  section { position: relative; }
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px; letter-spacing: 5px; text-transform: uppercase;
+    color: var(--orange); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-label::before {
+    content: ''; display: block;
+    width: 32px; height: 1px; background: var(--orange);
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(42px, 5vw, 68px);
+    letter-spacing: 2px; line-height: 1;
+    margin-bottom: 16px;
+  }
+  .section-title span { color: var(--orange); }
+  .section-sub {
+    font-size: 16px; color: var(--muted); line-height: 1.7;
+    max-width: 480px; margin-bottom: 64px;
+  }
+
+  #niveles {
+    padding: 100px 80px;
+    background: var(--dark);
+  }
+
+  .levels-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .level-card {
+    position: relative;
+    padding: 48px 40px;
+    background: var(--card);
+    border-bottom: 3px solid transparent;
+    transition: border-color 0.3s, transform 0.3s, background 0.3s;
+    overflow: hidden;
+    cursor: none;
+  }
+  .level-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--card-accent, #ff5c1a08) 0%, transparent 60%);
+    transition: opacity 0.3s;
+    opacity: 0;
+  }
+  .level-card:hover::before { opacity: 1; }
+  .level-card:hover {
+    transform: translateY(-6px);
+    background: #1e1e1e;
+  }
+  .level-card.principiante { --card-accent: #39d98a22; }
+  .level-card.principiante:hover { border-color: var(--green); }
+  .level-card.principiante .level-badge { background: var(--green); color: #0a0a0a; }
+  .level-card.principiante .level-num { color: var(--green); }
+
+  .level-card.intermedio { --card-accent: #f5c84222; }
+  .level-card.intermedio:hover { border-color: var(--yellow); }
+  .level-card.intermedio .level-badge { background: var(--yellow); color: #0a0a0a; }
+  .level-card.intermedio .level-num { color: var(--yellow); }
+
+  .level-card.avanzado { --card-accent: #ff5c1a22; }
+  .level-card.avanzado:hover { border-color: var(--orange); }
+  .level-card.avanzado .level-badge { background: var(--orange); color: #0a0a0a; }
+  .level-card.avanzado .level-num { color: var(--orange); }
+
+  .level-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 80px; line-height: 1;
+    opacity: 0.15;
+    position: absolute; top: 24px; right: 32px;
+    transition: opacity 0.3s;
+  }
+  .level-card:hover .level-num { opacity: 0.3; }
+
+  .level-badge {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    font-weight: 700;
+    padding: 5px 14px;
+    display: inline-block;
+    margin-bottom: 24px;
+  }
+  .level-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px; letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+  .level-desc {
+    font-size: 15px; color: var(--muted); line-height: 1.7;
+    margin-bottom: 28px;
+  }
+  .level-features {
+    list-style: none;
+    display: flex; flex-direction: column; gap: 10px;
+    margin-bottom: 36px;
+  }
+  .level-features li {
+    font-size: 13px; color: #aaa;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .level-features li::before {
+    content: '—';
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .level-select-btn {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px; letter-spacing: 3px; text-transform: uppercase; font-weight: 700;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--white);
+    padding: 12px 28px;
+    cursor: none;
+    width: 100%;
+    transition: all 0.2s;
+  }
+  .level-card.principiante .level-select-btn:hover { background: var(--green); border-color: var(--green); color: #0a0a0a; }
+  .level-card.intermedio .level-select-btn:hover { background: var(--yellow); border-color: var(--yellow); color: #0a0a0a; }
+  .level-card.avanzado .level-select-btn:hover { background: var(--orange); border-color: var(--orange); color: #0a0a0a; }
+
+  /* FORM SECTION */
+  #solicitar {
+    padding: 100px 80px;
+    background: var(--black);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+
+  .form-visual {
+    position: sticky;
+    top: 120px;
+  }
+  .form-visual-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .form-visual-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--orange), var(--yellow));
+  }
+  .fv-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px; letter-spacing: 2px;
+    margin-bottom: 24px;
+  }
+  .fv-item {
+    display: flex; align-items: flex-start; gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .fv-item:last-child { border-bottom: none; margin-bottom: 0; }
+  .fv-icon {
+    width: 40px; height: 40px;
+    background: var(--dark);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .fv-text-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px; letter-spacing: 1px; text-transform: uppercase;
+    font-weight: 700; margin-bottom: 4px;
+  }
+  .fv-text-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* FORM */
+  .form-container {}
+  .form-header { margin-bottom: 40px; }
+
+  .training-form {
+    display: flex; flex-direction: column; gap: 24px;
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 8px; }
+  .form-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .form-input, .form-select, .form-textarea {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    font-size: 15px; font-weight: 300;
+    padding: 14px 18px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+    cursor: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px var(--orange-glow);
+  }
+  .form-input::placeholder, .form-textarea::placeholder { color: #444; }
+  .form-textarea { resize: vertical; min-height: 110px; }
+  .form-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 18px center; padding-right: 44px; }
+  .form-select option { background: var(--dark); }
+
+  /* Level selector in form */
+  .level-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .level-option { display: none; }
+  .level-option-label {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 18px 12px;
+    border: 1px solid var(--border);
+    cursor: none;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .level-option-label .l-icon { font-size: 24px; margin-bottom: 8px; }
+  .level-option-label .l-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700;
+  }
+  .level-option-label .l-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .level-option:checked + .level-option-label.green { border-color: var(--green); background: #39d98a15; }
+  .level-option:checked + .level-option-label.yellow { border-color: var(--yellow); background: #f5c84215; }
+  .level-option:checked + .level-option-label.orange { border-color: var(--orange); background: #ff5c1a15; }
+  .level-option-label:hover { border-color: #555; }
+
+  .form-submit {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px; letter-spacing: 4px; text-transform: uppercase; font-weight: 700;
+    background: var(--orange);
+    color: var(--black);
+    border: none;
+    padding: 18px 48px;
+    cursor: none;
+    transition: background 0.2s, transform 0.15s;
+    align-self: flex-start;
+    position: relative;
+    overflow: hidden;
+  }
+  .form-submit::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: var(--yellow);
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+  }
+  .form-submit:hover::after { transform: translateX(0); }
+  .form-submit:hover { transform: translateY(-2px); }
+  .form-submit span { position: relative; z-index: 1; }
+
+  /* SUCCESS */
+  .success-msg {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--green);
+    padding: 32px 36px;
+    text-align: center;
+  }
+  .success-msg .s-icon { font-size: 40px; margin-bottom: 16px; }
+  .success-msg .s-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px; letter-spacing: 2px; color: var(--green);
+    margin-bottom: 8px;
+  }
+  .success-msg .s-sub { font-size: 15px; color: var(--muted); }
+
+  /* FEATURES */
+  #beneficios {
+    padding: 100px 80px;
+    background: var(--dark);
+  }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    margin-top: 0;
+  }
+  .feature-card {
+    padding: 40px 32px;
+    background: var(--black);
+    transition: background 0.2s;
+  }
+  .feature-card:hover { background: var(--card); }
+  .feature-icon { font-size: 32px; margin-bottom: 20px; }
+  .feature-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .feature-desc { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+  /* TESTIMONIALS */
+  #testimonios {
+    padding: 100px 80px;
+    background: var(--black);
+  }
+  .testi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+  .testi-card {
+    padding: 40px;
+    background: var(--card);
+    border-left: 3px solid var(--border);
+    transition: border-color 0.3s;
+  }
+  .testi-card:hover { border-color: var(--orange); }
+  .testi-quote {
+    font-size: 16px; line-height: 1.75; color: #ccc;
+    margin-bottom: 28px;
+    font-style: italic;
+  }
+  .testi-quote::before { content: '"'; color: var(--orange); font-size: 24px; line-height: 0; vertical-align: -10px; margin-right: 4px; }
+  .testi-author { display: flex; align-items: center; gap: 14px; }
+  .testi-avatar {
+    width: 44px; height: 44px;
+    background: var(--dark);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .testi-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700;
+  }
+  .testi-level { font-size: 12px; color: var(--muted); }
+
+  /* FOOTER */
+  footer {
+    padding: 60px 80px;
+    background: var(--dark);
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 24px;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px; letter-spacing: 6px;
+    color: var(--white);
+  }
+  .footer-logo span { color: var(--orange); }
+  .footer-copy { font-size: 13px; color: var(--muted); }
+  .footer-links { display: flex; gap: 32px; }
+  .footer-links a {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--muted); text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--orange); }
+
+  /* SCROLL INDICATOR */
+  .scroll-indicator {
+    position: absolute; bottom: 40px; left: 80px;
+    display: flex; align-items: center; gap: 12px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--muted);
+    z-index: 2;
+  }
+  .scroll-line {
+    width: 40px; height: 1px; background: var(--muted);
+    position: relative; overflow: hidden;
+  }
+  .scroll-line::after {
+    content: '';
+    position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+    background: var(--orange);
+    animation: scrollAnim 2s infinite;
+  }
+  @keyframes scrollAnim {
+    to { left: 100%; }
+  }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    background: var(--orange);
+    padding: 14px 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .marquee-track {
+    display: inline-block;
+    animation: marquee 20s linear infinite;
+  }
+  .marquee-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px; letter-spacing: 6px;
+    color: var(--black);
+    padding: 0 40px;
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ANIMATIONS */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-up.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Responsive */
+  @media (max-width: 1100px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-right { display: none; }
+    .levels-grid { grid-template-columns: 1fr; }
+    #solicitar { grid-template-columns: 1fr; }
+    .features-grid { grid-template-columns: repeat(2, 1fr); }
+    .testi-grid { grid-template-columns: 1fr; }
+    nav { padding: 20px 28px; }
+    .nav-links { display: none; }
+    #niveles, #solicitar, #beneficios, #testimonios { padding: 80px 28px; }
+    footer { padding: 40px 28px; }
+    .hero-left { padding: 140px 28px 80px; }
+    .scroll-indicator { left: 28px; }
+  }
+
+  @media (max-width: 600px) {
+    .form-row { grid-template-columns: 1fr; }
+    .hero-stats { gap: 24px; flex-wrap: wrap; }
+    .features-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">FOR<span>GE</span></a>
+  <ul class="nav-links">
+    <li><a href="#niveles">Niveles</a></li>
+    <li><a href="#beneficios">Beneficios</a></li>
+    <li><a href="#testimonios">Testimonios</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('solicitar').scrollIntoView({behavior:'smooth'})">Empieza hoy</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-tag">Entrenamiento Virtual · Gym · Resultados</div>
+    <h1 class="hero-title">
+      TU CUERPO<br>
+      <span class="accent">SIN</span><br>
+      <span class="stroke">LÍMITES</span>
+    </h1>
+    <p class="hero-desc">Entrenamiento virtual personalizado para el gym. Programas diseñados según tu nivel — desde principiante hasta avanzado — guiados por coaches expertos.</p>
+    <div class="hero-btns">
+      <a href="#solicitar" class="btn-primary">Solicitar plan</a>
+      <a href="#niveles" class="btn-ghost">Ver niveles</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">+500</div>
+        <div class="stat-label">Atletas activos</div>
+      </div>
+      <div>
+        <div class="stat-num">3</div>
+        <div class="stat-label">Niveles</div>
+      </div>
+      <div>
+        <div class="stat-num">100%</div>
+        <div class="stat-label">Online</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-bg-text">GYM</div>
+    <div class="hero-image-container">
+      <div class="hero-visual-placeholder">
+        <div class="hero-icon-grid">
+          <div class="hero-icon-cell">🏋️</div>
+          <div class="hero-icon-cell">💪</div>
+          <div class="hero-icon-cell">🔥</div>
+          <div class="hero-icon-cell">⚡</div>
+          <div class="hero-icon-cell">🎯</div>
+          <div class="hero-icon-cell">📊</div>
+          <div class="hero-icon-cell">🏃</div>
+          <div class="hero-icon-cell">⏱️</div>
+          <div class="hero-icon-cell">🥇</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    Scroll
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-text">PRINCIPIANTE</span>
+    <span class="marquee-text">·</span>
+    <span class="marquee-text">INTERMEDIO</span>
+    <span class="marquee-text">·</span>
+    <span class="marquee-text">AVANZADO</span>
+    <span class="marquee-text">·</span>
+    <span class="marquee-text">GYM VIRTUAL</span>
+    <span class="marquee-text">·</span>
+    <span class="marquee-text">FORGE TU CUERPO</span>
+    <span class="marquee-text">·</span>
+    <span class="marquee-text">PRINCIPIANTE</span>
+    <span class="marquee-text">·</span>
+    <span class="marquee-text">INTERMEDIO</span>
+    <span class="marquee-text">·</span>
+    <span class="marquee-text">AVANZADO</span>
+    <span class="marquee-text">·</span>
+    <span class="marquee-text">GYM VIRTUAL</span>
+    <span class="marquee-text">·</span>
+    <span class="marquee-text">FORGE TU CUERPO</span>
+    <span class="marquee-text">·</span>
+  </div>
+</div>
+
+<!-- NIVELES -->
+<section id="niveles">
+  <div class="section-label">Elige tu nivel</div>
+  <h2 class="section-title">DONDE <span>EMPIEZAS</span><br>IMPORTA</h2>
+  <p class="section-sub">Cada programa está diseñado específicamente para tu punto de partida. No hay nivel incorrecto — solo el tuyo.</p>
+
+  <div class="levels-grid">
+    <!-- Principiante -->
+    <div class="level-card principiante fade-up">
+      <div class="level-num">01</div>
+      <div class="level-badge">Principiante</div>
+      <h3 class="level-name">PRIMEROS PASOS</h3>
+      <p class="level-desc">Sin experiencia previa. Aprende la técnica correcta y construye una base sólida desde cero.</p>
+      <ul class="level-features">
+        <li>3 sesiones por semana</li>
+        <li>Ejercicios con peso corporal</li>
+        <li>Videos de técnica detallados</li>
+        <li>Guía de nutrición básica</li>
+        <li>Soporte semanal con coach</li>
+      </ul>
+      <button class="level-select-btn" onclick="selectLevel('principiante')">Seleccionar nivel</button>
+    </div>
+
+    <!-- Intermedio -->
+    <div class="level-card intermedio fade-up" style="transition-delay: 0.1s">
+      <div class="level-num">02</div>
+      <div class="level-badge">Intermedio</div>
+      <h3 class="level-name">SUBE EL NIVEL</h3>
+      <p class="level-desc">Con 3–12 meses de experiencia. Aumenta la intensidad, progresa con cargas y rompe estancamientos.</p>
+      <ul class="level-features">
+        <li>4–5 sesiones por semana</li>
+        <li>Programas de fuerza e hipertrofia</li>
+        <li>Seguimiento de progresión de cargas</li>
+        <li>Plan de nutrición intermedio</li>
+        <li>Check-in quincenal</li>
+      </ul>
+      <button class="level-select-btn" onclick="selectLevel('intermedio')">Seleccionar nivel</button>
+    </div>
+
+    <!-- Avanzado -->
+    <div class="level-card avanzado fade-up" style="transition-delay: 0.2s">
+      <div class="level-num">03</div>
+      <div class="level-badge">Avanzado</div>
+      <h3 class="level-name">ÉLITE</h3>
+      <p class="level-desc">Para atletas con más de un año de experiencia. Programación de alto rendimiento, periodización y pico de forma.</p>
+      <ul class="level-features">
+        <li>5–6 sesiones por semana</li>
+        <li>Periodización avanzada</li>
+        <li>Análisis de video de técnica</li>
+        <li>Nutrición de competición</li>
+        <li>Acceso directo a coach</li>
+      </ul>
+      <button class="level-select-btn" onclick="selectLevel('avanzado')">Seleccionar nivel</button>
+    </div>
+  </div>
+</section>
+
+<!-- BENEFICIOS -->
+<section id="beneficios">
+  <div class="section-label">¿Por qué FORGE?</div>
+  <h2 class="section-title">EL <span>SISTEMA</span><br>QUE FUNCIONA</h2>
+  <div class="features-grid">
+    <div class="feature-card fade-up">
+      <div class="feature-icon">📱</div>
+      <div class="feature-title">100% Virtual</div>
+      <p class="feature-desc">Accede a tu programa desde cualquier dispositivo. Entrena cuando quieras, desde donde quieras.</p>
+    </div>
+    <div class="feature-card fade-up" style="transition-delay:0.1s">
+      <div class="feature-icon">🎯</div>
+      <div class="feature-title">Personalizado</div>
+      <p class="feature-desc">Nada genérico. Tu plan se adapta a tus objetivos, tu nivel y el equipamiento que tengas disponible.</p>
+    </div>
+    <div class="feature-card fade-up" style="transition-delay:0.2s">
+      <div class="feature-icon">📈</div>
+      <div class="feature-title">Progresión Real</div>
+      <p class="feature-desc">Seguimiento de tu avance semana a semana. Ve cómo mejoran tu fuerza, resistencia y composición corporal.</p>
+    </div>
+    <div class="feature-card fade-up" style="transition-delay:0.3s">
+      <div class="feature-icon">🤝</div>
+      <div class="feature-title">Coach Dedicado</div>
+      <p class="feature-desc">No estás solo. Un coach real revisa tu progreso, responde tus dudas y ajusta tu programa cuando es necesario.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FORM SECTION -->
+<section id="solicitar">
+  <div class="form-visual">
+    <div class="section-label">Solicita tu plan</div>
+    <h2 class="section-title">EMPIEZA<br><span>AHORA</span></h2>
+    <p class="section-sub" style="margin-bottom: 32px;">Completa el formulario y un coach te contactará en menos de 24 horas con tu plan personalizado.</p>
+    <div class="form-visual-box">
+      <div class="fv-title">¿QUÉ INCLUYE?</div>
+      <div class="fv-item">
+        <div class="fv-icon">📋</div>
+        <div>
+          <div class="fv-text-title">Plan de entrenamiento</div>
+          <div class="fv-text-desc">Rutina semanal personalizada con ejercicios, series, repeticiones y descansos.</div>
+        </div>
+      </div>
+      <div class="fv-item">
+        <div class="fv-icon">🥗</div>
+        <div>
+          <div class="fv-text-title">Guía nutricional</div>
+          <div class="fv-text-desc">Orientación sobre alimentación según tu objetivo: ganar músculo, perder grasa o mejorar rendimiento.</div>
+        </div>
+      </div>
+      <div class="fv-item">
+        <div class="fv-icon">💬</div>
+        <div>
+          <div class="fv-text-title">Seguimiento y ajustes</div>
+          <div class="fv-text-desc">Check-ins periódicos con tu coach para revisar avances y adaptar el programa.</div>
+        </div>
+      </div>
+      <div class="fv-item">
+        <div class="fv-icon">🎬</div>
+        <div>
+          <div class="fv-text-title">Videos de referencia</div>
+          <div class="fv-text-desc">Videos detallados para cada ejercicio y corrección de técnica cuando lo necesites.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-container">
+    <div id="formWrap">
+      <form class="training-form" onsubmit="submitForm(event)">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Nombre</label>
+            <input type="text" class="form-input" placeholder="Tu nombre" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Apellido</label>
+            <input type="text" class="form-input" placeholder="Tu apellido" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Correo electrónico</label>
+          <input type="email" class="form-input" placeholder="correo@ejemplo.com" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Teléfono / WhatsApp</label>
+          <input type="tel" class="form-input" placeholder="+593 999 999 999">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Nivel de entrenamiento</label>
+          <div class="level-selector">
+            <input type="radio" name="nivel" id="lvl-principiante" value="principiante" class="level-option" required>
+            <label for="lvl-principiante" class="level-option-label green">
+              <span class="l-icon">🌱</span>
+              <span class="l-name">Principiante</span>
+              <span class="l-sub">0–3 meses</span>
+            </label>
+
+            <input type="radio" name="nivel" id="lvl-intermedio" value="intermedio" class="level-option">
+            <label for="lvl-intermedio" class="level-option-label yellow">
+              <span class="l-icon">⚡</span>
+              <span class="l-name">Intermedio</span>
+              <span class="l-sub">3–12 meses</span>
+            </label>
+
+            <input type="radio" name="nivel" id="lvl-avanzado" value="avanzado" class="level-option">
+            <label for="lvl-avanzado" class="level-option-label orange">
+              <span class="l-icon">🔥</span>
+              <span class="l-name">Avanzado</span>
+              <span class="l-sub">+1 año</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Objetivo principal</label>
+          <select class="form-select" required>
+            <option value="" disabled selected>Selecciona tu objetivo</option>
+            <option>Ganar masa muscular</option>
+            <option>Perder grasa corporal</option>
+            <option>Mejorar resistencia</option>
+            <option>Aumentar fuerza</option>
+            <option>Mejorar condición física general</option>
+            <option>Preparación para competencia</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Días disponibles por semana</label>
+            <select class="form-select">
+              <option value="" disabled selected>Selecciona</option>
+              <option>2 días</option>
+              <option>3 días</option>
+              <option>4 días</option>
+              <option>5 días</option>
+              <option>6 días</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Equipamiento disponible</label>
+            <select class="form-select">
+              <option value="" disabled selected>Selecciona</option>
+              <option>Gym completo</option>
+              <option>Gym con limitaciones</option>
+              <option>Solo máquinas</option>
+              <option>Mancuernas y barra</option>
+              <option>Solo peso corporal</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Cuéntanos más sobre ti (lesiones, limitaciones, experiencia)</label>
+          <textarea class="form-textarea" placeholder="Ej: Tengo una lesión en la rodilla derecha, he entrenado chest/back pero no sé si lo hago bien..."></textarea>
+        </div>
+
+        <button type="submit" class="form-submit"><span>Solicitar mi plan →</span></button>
+      </form>
+    </div>
+
+    <div class="success-msg" id="successMsg">
+      <div class="s-icon">✅</div>
+      <div class="s-title">¡SOLICITUD ENVIADA!</div>
+      <p class="s-sub">Recibimos tu información. Un coach de FORGE te contactará en las próximas <strong>24 horas</strong> con tu plan personalizado.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIOS -->
+<section id="testimonios">
+  <div class="section-label">Lo que dicen</div>
+  <h2 class="section-title">ATLETAS <span>REALES</span></h2>
+  <p class="section-sub">Personas que empezaron exactamente donde estás tú.</p>
+
+  <div class="testi-grid">
+    <div class="testi-card fade-up">
+      <p class="testi-quote">Empecé como principiante sin saber absolutamente nada del gym. En 4 meses ya levantaba cargas que nunca imaginé. El coach siempre disponible para resolver dudas.</p>
+      <div class="testi-author">
+        <div class="testi-avatar">👤</div>
+        <div>
+          <div class="testi-name">Carlos M.</div>
+          <div class="testi-level">Principiante → Intermedio · 4 meses</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card fade-up" style="transition-delay:0.1s">
+      <p class="testi-quote">Llevaba un año entrenando sin resultados. Con el programa intermedio de FORGE finalmente entendí cómo progresar de verdad. Bajé 8 kilos de grasa manteniendo músculo.</p>
+      <div class="testi-author">
+        <div class="testi-avatar">👤</div>
+        <div>
+          <div class="testi-name">Valentina R.</div>
+          <div class="testi-level">Nivel Intermedio · 6 meses</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card fade-up" style="transition-delay:0.2s">
+      <p class="testi-quote">El programa avanzado es brutal. Periodización real, análisis de mi técnica, nutrición de competición. Llegué a mi mejor forma en los 5 años que llevo entrenando.</p>
+      <div class="testi-author">
+        <div class="testi-avatar">👤</div>
+        <div>
+          <div class="testi-name">Diego A.</div>
+          <div class="testi-level">Nivel Avanzado · 8 meses</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">FOR<span>GE</span></div>
+  <div class="footer-copy">© 2026 FORGE Entrenamiento Virtual. Todos los derechos reservados.</div>
+  <div class="footer-links">
+    <a href="#">Privacidad</a>
+    <a href="#">Términos</a>
+    <a href="#">Contacto</a>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const cursorRing = document.getElementById('cursorRing');
+  let mouseX = 0, mouseY = 0;
+
+  document.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX; mouseY = e.clientY;
+    cursor.style.left = mouseX + 'px';
+    cursor.style.top = mouseY + 'px';
+    cursorRing.style.left = mouseX + 'px';
+    cursorRing.style.top = mouseY + 'px';
+  });
+
+  document.querySelectorAll('button, a, label, input, select, textarea').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.width = '20px';
+      cursor.style.height = '20px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.width = '12px';
+      cursor.style.height = '12px';
+    });
+  });
+
+  // Select level from cards
+  function selectLevel(nivel) {
+    document.getElementById('solicitar').scrollIntoView({ behavior: 'smooth' });
+    setTimeout(() => {
+      const radio = document.getElementById('lvl-' + nivel);
+      if (radio) radio.checked = true;
+    }, 600);
+  }
+
+  // Fade-up on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // Form submit
+  function submitForm(e) {
+    e.preventDefault();
+    const nivel = document.querySelector('input[name="nivel"]:checked');
+    if (!nivel) {
+      alert('Por favor selecciona tu nivel de entrenamiento.');
+      return;
+    }
+    document.getElementById('formWrap').style.display = 'none';
+    document.getElementById('successMsg').style.display = 'block';
+  }
+</script>
+</body>
+</html>
